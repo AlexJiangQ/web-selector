@@ -1,0 +1,375 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0" />
+  <meta name="theme-color" content="#FFFBF0" />
+  <meta
+    name="description"
+    content="脑洞处方转盘 LabSpin：当你迷茫或无所事事时，基于5维状态调查与真实科研Paper背书的动态权重行动选择器。"
+  />
+  <title>脑洞处方转盘 LabSpin · 循证行动与意义探索器</title>
+  <link
+    rel="icon"
+    href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='92' height='92' x='4' y='4' rx='24' fill='%23FF5E7E' stroke='%231A1A2E' stroke-width='8'/><text y='.86em' x='14' font-size='68'>🎡</text></svg>"
+  />
+  <link rel="stylesheet" href="./css/styles.css" />
+</head>
+<body data-theme="idle">
+  <!-- 顶部悬浮提示 Toast -->
+  <div id="toastPill" class="toast-pill" role="status" aria-live="polite"></div>
+
+  <div class="app-shell">
+    <!-- 顶部品牌与快捷开关 -->
+    <header class="topbar">
+      <div class="brand">
+        <div class="brand-logo" aria-hidden="true">🎡</div>
+        <div class="brand-text">
+          <h1>
+            脑洞处方转盘
+            <span class="brand-badge">LabSpin</span>
+          </h1>
+          <p class="brand-sub">有真 Paper 撑腰的动态权重行动选择器</p>
+        </div>
+      </div>
+
+      <div class="topbar-actions">
+        <button id="soundToggleBtn" type="button" class="icon-pill-btn" aria-label="切换音效">
+          <span id="soundIcon">🔊</span>
+          <span id="soundLabel">音效</span>
+        </button>
+        <button id="historyOpenBtn" type="button" class="icon-pill-btn" aria-label="打开抽中记录与脑洞匣">
+          <span>📜 处方匣</span>
+          <span id="historyCountBadge" class="history-count">0</span>
+        </button>
+      </div>
+    </header>
+
+    <!-- 三大主题池切换器 -->
+    <nav id="themeSwitcher" class="theme-switcher" aria-label="切换转盘主题">
+      <button type="button" class="theme-tab is-active" data-theme-btn="idle">
+        <span class="tab-emoji">🎲</span>
+        <span class="tab-title">无所事事</span>
+        <span class="tab-desc">找件好玩的事</span>
+      </button>
+      <button type="button" class="theme-tab" data-theme-btn="meaning">
+        <span class="tab-emoji">🧭</span>
+        <span class="tab-title">人生迷茫</span>
+        <span class="tab-desc">探索意义方向</span>
+      </button>
+      <button type="button" class="theme-tab" data-theme-btn="music">
+        <span class="tab-emoji">🎧</span>
+        <span class="tab-title">循证听歌</span>
+        <span class="tab-desc">彩蛋处方转盘</span>
+      </button>
+    </nav>
+
+    <!-- 当前主题一句话导语 -->
+    <div id="themeTaglineBar" class="theme-banner-tagline">
+      <span id="themeTaglineText">🎲 用带点脑洞的真实生活微探险打破惯性，每张处方都有硬核 Paper 撑腰</span>
+    </div>
+
+    <main class="workspace-grid">
+      <!-- 右栏（移动端紧接问卷下方展示，桌面端右侧吸顶）：动态权重转盘舞台 -->
+      <div class="controls-column">
+        <!-- STEP 01: 5维直觉快选小调查 -->
+        <section class="pop-card survey-card" aria-labelledby="surveyHeading">
+          <div class="card-header">
+            <h2 id="surveyHeading" class="card-title">
+              <span class="step-chip">STEP 01</span>
+              <span>5维状态快选 · 自动配重</span>
+            </h2>
+            <button id="surveyCollapseBtn" type="button" class="survey-toggle-btn">
+              收起面板
+            </button>
+          </div>
+          <div id="surveyContainer" class="survey-list"></div>
+        </section>
+
+        <!-- 桌面端显示在左栏下方、移动端在转盘下方的权重控制台（通过独立容器保证响应式体验） -->
+        <section id="desktopWeightsMount"></section>
+      </div>
+
+      <div class="wheel-column">
+        <!-- STEP 02: 多巴胺动态权重转盘 -->
+        <section class="pop-card wheel-stage-card" aria-labelledby="wheelHeading">
+          <div class="wheel-status-bar">
+            <h2 id="wheelHeading" class="card-title">
+              <span class="step-chip">STEP 02</span>
+              <span id="wheelStageTitle">命运权重转盘</span>
+            </h2>
+            <span id="sliceCountTag" class="wheel-hint-tag">7 项在盘 · 点扇区可偷看</span>
+          </div>
+
+          <div class="wheel-wrap">
+            <!-- 顶部撞色潮玩拨片指针 -->
+            <svg
+              id="wheelPointer"
+              class="wheel-pointer"
+              viewBox="0 0 44 52"
+              fill="none"
+              xmlns="http://www.w3.org/2000/svg"
+              aria-hidden="true"
+            >
+              <path
+                d="M22 49L5 17C2.6 12.5 5.8 7 11 7H33C38.2 7 41.4 12.5 39 17L22 49Z"
+                fill="#FFE66D"
+                stroke="#1A1A2E"
+                stroke-width="3.5"
+                stroke-linejoin="round"
+              />
+              <circle cx="22" cy="15" r="5" fill="#FF5E7E" stroke="#1A1A2E" stroke-width="2.6" />
+            </svg>
+
+            <canvas id="wheelCanvas" width="360" height="360" aria-label="动态权重转盘"></canvas>
+          </div>
+
+          <button id="spinMainBtn" type="button" class="primary-spin-btn">
+            <span>🎯 转动命运齿轮 · 抽一张处方</span>
+          </button>
+
+          <div class="wheel-quick-bar">
+            <button id="shuffleBatchBtn" type="button" class="sec-pop-btn">
+              🔄 换一批候选上盘
+            </button>
+            <button id="openCustomModalBtn" type="button" class="sec-pop-btn btn-mint">
+              ➕ 加私人脑洞
+            </button>
+            <button id="resetWeightsBtn" type="button" class="sec-pop-btn">
+              ↺ 智能重算权重
+            </button>
+          </div>
+        </section>
+
+        <!-- 移动端权重微调挂载点 -->
+        <section id="mobileWeightsMount" style="margin-top: 16px;"></section>
+      </div>
+    </main>
+
+    <!-- STEP 03: 权重微调面板模板实体（根据屏幕宽度自动挂载到最顺手的位置） -->
+    <div id="weightsCardEntity" class="pop-card">
+      <div class="card-header">
+        <h2 class="card-title">
+          <span class="step-chip">STEP 03</span>
+          <span>扇区权重微调台</span>
+        </h2>
+        <span id="poolTotalHint" class="wheel-hint-tag">库内 44 条真文献处方</span>
+      </div>
+      <p class="weights-subhint">
+        拉动滑块实时缩放转盘扇区面积；点击动作名称可直接预览完整科研处方，点 ✕ 可临时剔除。
+      </p>
+      <div id="weightListContainer" class="weight-list"></div>
+    </div>
+
+    <footer class="footer-note">
+      🧪 LabSpin 循证行动选择器 · 所有学术文献引用均经 Crossref DOI 实证核验 · 支持手机离线存储私人脑洞
+    </footer>
+  </div>
+
+  <!-- ==================== 弹窗 1：循证行动结果处方卡 ==================== -->
+  <div id="rxModal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="rxTitle">
+    <div class="modal-sheet">
+      <div class="modal-top-row">
+        <span id="rxModeBadge" class="prescription-tag">🎉 命中循证处方！</span>
+        <button id="closeRxModalBtn" type="button" class="close-modal-btn" aria-label="关闭弹窗">✕</button>
+      </div>
+
+      <div class="rx-hero">
+        <span id="rxCircuitChip" class="rx-circuit-chip">🧠 神经机制回路</span>
+        <h3 id="rxTitle" class="rx-title">处方标题</h3>
+        <p id="rxDetail" class="rx-detail">具体行动指引</p>
+
+        <div id="rxMicroBox" class="rx-micro-box">
+          <strong>🪫 行动力告急？先做这「2分钟微启动版」：</strong>
+          <span id="rxMicroText"></span>
+        </div>
+      </div>
+
+      <!-- 科研 Paper 背书区 -->
+      <div id="rxPaperCard" class="rx-paper-card">
+        <div class="rx-section-label">
+          <span id="rxPaperHeaderLabel">🔬 科研 / Paper 硬核背书</span>
+          <a
+            id="rxPaperLink"
+            href="https://doi.org"
+            target="_blank"
+            rel="noopener noreferrer"
+            class="paper-link"
+          >
+            查看真实 Paper ↗
+          </a>
+        </div>
+        <p id="rxPaperSummary" class="rx-paper-summary"></p>
+        <div id="rxPaperCitationRow" class="rx-paper-cite">
+          <span id="rxPaperCitation"></span>
+        </div>
+      </div>
+
+      <!-- 场景搜索词 + 定制 AI Prompt 双按钮工具箱 -->
+      <div class="rx-tools-box">
+        <div class="rx-section-label">
+          <span>🚀 立刻落地辅助工具箱</span>
+        </div>
+
+        <div id="rxSearchBar" class="search-preview-bar">
+          <span id="rxSearchToolLabel">📍 推荐检索：</span>
+          <span id="rxSearchKeywordsText" style="color: #FF3366;"></span>
+        </div>
+
+        <div class="dual-copy-grid">
+          <button id="copySearchBtn" type="button" class="copy-action-btn copy-search-btn">
+            🔍 一键复制场景搜索词
+          </button>
+          <button id="copyPromptBtn" type="button" class="copy-action-btn copy-prompt-btn">
+            🤖 一键复制专属 AI Prompt
+          </button>
+        </div>
+
+        <button id="togglePromptPreviewBtn" type="button" class="prompt-drawer-toggle">
+          ▾ 展开预览 / 自由修改定制 AI Prompt
+        </button>
+        <textarea
+          id="promptPreviewArea"
+          class="prompt-preview-textarea"
+          hidden
+          aria-label="定制 AI Prompt 预览与编辑"
+        ></textarea>
+      </div>
+
+      <!-- 底部闭环反馈操作 -->
+      <div class="rx-footer-actions">
+        <button id="jumpMusicWheelBtn" type="button" class="rx-footer-btn is-music-jump" hidden>
+          🎧 切入「循证听歌转盘」细选曲目
+        </button>
+        <button id="downweightRespinBtn" type="button" class="rx-footer-btn">
+          📉 不太想做 · 降权再转
+        </button>
+        <button id="acceptRxBtn" type="button" class="rx-footer-btn is-primary">
+          ✨ 收下处方，出发！
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== 弹窗 2：添加私人脑洞动作 ==================== -->
+  <div id="customModal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="customModalTitle">
+    <div class="modal-sheet">
+      <div class="modal-top-row">
+        <span id="customModalTitle" class="prescription-tag">➕ 添加私人脑洞动作（保存在手机本地）</span>
+        <button id="closeCustomModalBtn" type="button" class="close-modal-btn" aria-label="关闭弹窗">✕</button>
+      </div>
+
+      <form id="customActionForm">
+        <div class="form-field">
+          <label for="customThemeSelect">放入哪个转盘？</label>
+          <select id="customThemeSelect" class="pop-select">
+            <option value="current">仅放入当前正在玩的主题转盘</option>
+            <option value="all">三个主题转盘全部通用</option>
+          </select>
+        </div>
+
+        <div class="form-field">
+          <label for="customEmojiInput">选个活力图标 Emoji</label>
+          <div style="display: flex; gap: 6px; align-items: center; flex-wrap: wrap;">
+            <input
+              id="customEmojiInput"
+              type="text"
+              class="pop-input"
+              value="🚀"
+              maxlength="4"
+              style="width: 66px; text-align: center; font-size: 1.15rem;"
+            />
+            <div id="emojiQuickPicks" style="display: flex; gap: 5px; flex-wrap: wrap;">
+              <button type="button" class="mini-icon-btn" data-emoji="🚀">🚀</button>
+              <button type="button" class="mini-icon-btn" data-emoji="🐱">🐱</button>
+              <button type="button" class="mini-icon-btn" data-emoji="☕">☕</button>
+              <button type="button" class="mini-icon-btn" data-emoji="🚲">🚲</button>
+              <button type="button" class="mini-icon-btn" data-emoji="🍜">🍜</button>
+              <button type="button" class="mini-icon-btn" data-emoji="🎮">🎮</button>
+              <button type="button" class="mini-icon-btn" data-emoji="🎨">🎨</button>
+              <button type="button" class="mini-icon-btn" data-emoji="🌙">🌙</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="form-field">
+          <label for="customShortTitleInput">转盘短名称（必填，建议 10 字以内清晰显示在扇区上）</label>
+          <input
+            id="customShortTitleInput"
+            type="text"
+            class="pop-input"
+            maxlength="18"
+            placeholder="例如：扫共享单车夜骑江边"
+            required
+          />
+        </div>
+
+        <div class="form-field">
+          <label for="customDetailInput">具体行动指令 / 2分钟微启动备注（选填）</label>
+          <textarea
+            id="customDetailInput"
+            class="pop-textarea"
+            placeholder="例如：骑去滨江绿道吹风30分钟，顺路买串烤面筋；不想动就先下楼扫上车骑500米。"
+          ></textarea>
+        </div>
+
+        <div class="form-field">
+          <label for="customSearchInput">配套 App 搜索词（选填，抽中后可一键复制）</label>
+          <input
+            id="customSearchInput"
+            type="text"
+            class="pop-input"
+            placeholder="例如：高德搜：滨江骑行绿道 夜宵摊"
+          />
+        </div>
+
+        <div class="form-field">
+          <label for="customWeightInput">
+            初始偏爱权重：<span id="customWeightValText">45</span>（数值越高扇区越大）
+          </label>
+          <input
+            id="customWeightInput"
+            type="range"
+            class="weight-slider"
+            min="10"
+            max="90"
+            value="45"
+            style="width: 100%;"
+          />
+        </div>
+
+        <button type="submit" class="primary-spin-btn" style="max-width: 100%;">
+          ✨ 保存并立刻放上转盘
+        </button>
+      </form>
+    </div>
+  </div>
+
+  <!-- ==================== 弹窗 3：抽中记录 & 本地私人脑洞管理匣 ==================== -->
+  <div id="historyModal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="historyModalTitle">
+    <div class="modal-sheet">
+      <div class="modal-top-row">
+        <span id="historyModalTitle" class="prescription-tag">📜 我的处方记录 & 私人脑洞匣</span>
+        <button id="closeHistoryModalBtn" type="button" class="close-modal-btn" aria-label="关闭弹窗">✕</button>
+      </div>
+
+      <div style="margin-bottom: 16px;">
+        <div class="rx-section-label">
+          <span>🧪 我保存的私人脑洞动作</span>
+        </div>
+        <div id="savedCustomList" class="history-list"></div>
+      </div>
+
+      <div>
+        <div class="rx-section-label">
+          <span>🎯 最近抽中的处方记录</span>
+          <button id="clearHistoryBtn" type="button" class="survey-toggle-btn">清空记录</button>
+        </div>
+        <div id="spinHistoryList" class="history-list"></div>
+      </div>
+    </div>
+  </div>
+
+  <script type="module" src="./js/app.js"></script>
+</body>
+</html>
